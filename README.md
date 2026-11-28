@@ -9,11 +9,9 @@
 [![Tests](https://img.shields.io/badge/Tests-40%20Passed-brightgreen.svg?style=flat)](backend/tests)
 
 - **Repository:** https://github.com/emiljinx-core/FanCam-AI
-- **Live demo:** https://emiljinx-core.github.io/FanCam-AI/ (frontend on GitHub Pages, backend hosted separately; see [Deployment](#-deployment)).
+- **Live demo:** https://emiljinx-core.github.io/FanCam-AI.
 
 FanCam AI is a computer-vision pipeline that reframes widescreen (`16:9`) footage into vertical (`9:16`), square (`1:1`), or standard (`16:9`) output centred on a person selected by the user. It combines YOLOv8 person detection, OSNet appearance re-identification, ByteTrack/DeepSORT multi-object tracking, a 2D Kalman camera filter, and FFmpeg audio muxing. The project was developed to study stable subject locking and smooth camera motion without manual editing.
-
-## 🖥️ Homescreen Preview
 
 <p align="center">
   <a href="https://emiljinx-core.github.io/FanCam-AI/">
