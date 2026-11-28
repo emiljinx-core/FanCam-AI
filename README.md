@@ -8,10 +8,24 @@
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-4.3+-007808.svg?style=flat&logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
 [![Tests](https://img.shields.io/badge/Tests-40%20Passed-brightgreen.svg?style=flat)](backend/tests)
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" alt="FanCam AI logo" width="96" />
+</p>
+
 - **Repository:** https://github.com/emiljinx-core/FanCam-AI
 - **Live demo:** https://emiljinx-core.github.io/FanCam-AI/ (frontend on GitHub Pages, backend hosted separately; see [Deployment](#-deployment)).
 
 FanCam AI is a computer-vision pipeline that reframes widescreen (`16:9`) footage into vertical (`9:16`), square (`1:1`), or standard (`16:9`) output centred on a person selected by the user. It combines YOLOv8 person detection, OSNet appearance re-identification, ByteTrack/DeepSORT multi-object tracking, a 2D Kalman camera filter, and FFmpeg audio muxing. The project was developed to study stable subject locking and smooth camera motion without manual editing.
+
+## 🖥️ Homescreen Preview
+
+<p align="center">
+  <a href="https://emiljinx-core.github.io/FanCam-AI/">
+    <img src="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/thumbnail.png" alt="FanCam AI homescreen" width="900" />
+  </a>
+</p>
+
+The image above shows the deployed homescreen with the navigation, introduction, and interactive demo card.
 
 ---
 
@@ -30,7 +44,7 @@ FanCam AI is a computer-vision pipeline that reframes widescreen (`16:9`) footag
 - **Web interface:** React frontend with asynchronous task polling, source-versus-result comparison, direct download, sample clips, and separate legal pages.
 - **Contact form:** Submits through `POST /api/contact`, delivered by Resend. Success is reported only after the API accepts delivery; failures are shown to the user. A honeypot field discards bot submissions.
 - **Two distinct demo behaviours:** The **Watch Demo** button opens a YouTube embed modal that accepts only full `https://www.youtube.com/watch?v=...` URLs; clicking a thumbnail opens the separate interactive `DemoModal`.
-- **Sample clips hosted externally:** Demo MP4s and thumbnails load from raw GitHub URLs, so no large media files are stored in the repository.
+- **Sample clips served from GitHub:** Demo MP4s and thumbnails are stored in `assets/` and loaded in the browser from raw GitHub URLs; they are not bundled into the frontend build.
 
 ---
 
@@ -38,7 +52,7 @@ FanCam AI is a computer-vision pipeline that reframes widescreen (`16:9`) footag
 
 ```mermaid
 flowchart TD
-    A[Raw Video Ingestion<br/>100 MB limit] --> B[Frame Extraction<br/>and timeline scrubbing]
+    A[Raw Video Ingestion<br/>100 MB / 100 MiB limit] --> B[Frame Extraction<br/>and timeline scrubbing]
     B --> C[YOLOv8 Person Detection<br/>boxes and confidence]
     C --> D[Target Selection and Lock<br/>OSNet 512-D embedding]
 
@@ -82,11 +96,13 @@ flowchart TD
 │   │   │   │   └── video_renderer.py     # Lanczos frame rendering and comparison canvas
 │   │   │   ├── tracking/
 │   │   │   │   ├── base_tracker.py       # Detection and track abstractions
-│   │   │   │   ├── bytetrack.py          # ByteTrack implementation
-│   │   │   │   ├── deepsort.py           # DeepSORT implementation
+│   │   │   │   ├── byte_tracker.py       # ByteTrack implementation
+│   │   │   │   ├── deepsort_tracker.py   # DeepSORT implementation
+│   │   │   │   ├── kalman_filter.py      # IoU, assignment and Kalman helpers
 │   │   │   │   └── target_matcher.py     # OSNet embedding lock and drift guard
 │   │   │   ├── detector.py               # YOLOv8 wrapper
 │   │   │   ├── mailer.py                 # Resend contact-form delivery
+│   │   │   ├── osnet_arch.py             # OSNet model definition and weight loading
 │   │   │   ├── pipeline.py               # End-to-end PipelineOrchestrator
 │   │   │   ├── reid.py                   # OSNet feature extractor
 │   │   │   ├── tasks.py                  # Task manager
@@ -135,7 +151,7 @@ flowchart TD
 │       └── deploy-frontend.yml           # Build and deploy Pages
 ├── deploy/
 │   └── azure-container-apps.md           # No-card backend deployment guide
-├── assets/                               # Brand image and sample thumbnails/clips
+├── assets/                               # Logo, homescreen thumbnail and sample clips
 ├── Dockerfile                            # Backend container image
 ├── .dockerignore
 └── README.md
@@ -238,7 +254,7 @@ npm --prefix frontend run build
 
 | Stage | Technology | Key properties |
 | :--- | :--- | :--- |
-| **Ingestion** | FastAPI streaming reader | Enforces a 100 MiB limit, checks extensions, MIME type and file header; keeps source uploads private |
+| **Ingestion** | FastAPI streaming reader | Enforces a 100 MB / 100 MiB limit, checks extensions, MIME type and file header; keeps source uploads private |
 | **Detection** | Ultralytics YOLOv8 | Class 0 (`person`) only; normalized coordinates and confidence scores |
 | **Feature extraction** | OSNet (`osnet_x0_25`) | 512-dimensional L2-normalized appearance embeddings |
 | **Multi-object tracking** | ByteTrack / DeepSORT | Maintains track IDs across frames and short occlusions |
@@ -256,7 +272,7 @@ npm --prefix frontend run build
 | `GET` | `/` | Service metadata and documentation links |
 | `GET` | `/api/health` | Health, storage readiness, device and CUDA status |
 | `GET` | `/health` | Alias of `/api/health` for external probes |
-| `POST` | `/api/upload` | Validates and stores a video (100 MB limit) |
+| `POST` | `/api/upload` | Validates and stores a video (100 MB / 100 MiB limit) |
 | `GET` | `/api/video/{video_id}/meta` | Width, height, FPS, frame count, duration |
 | `POST` | `/api/video/{video_id}/extract-frame` | Extracts and caches a frame preview |
 | `POST` | `/api/video/{video_id}/detect-frame` | Detects people in the selected frame |
@@ -295,15 +311,17 @@ Hosting is split because GitHub Pages is static and cannot run Python:
 | Part | Host | URL | Cost |
 | :--- | :--- | :--- | :--- |
 | Frontend | GitHub Pages | `https://emiljinx-core.github.io/FanCam-AI/` | Free |
-| Backend | Azure Container Apps via Azure for Students | `https://<api-fqdn>` | Free monthly grant, then student credit |
+| Backend | Azure Container Apps via the GitHub Student Pack Azure offer | `https://fancam-api.thankfulmeadow-6d5521b8.southeastasia.azurecontainerapps.io` | Free monthly grant, then student credit |
 
-Azure for Students requires a school email and **no credit card**. The Container Apps Consumption plan scales to zero when idle and gives 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests free each month. With `2 vCPU / 4 GiB`, that is roughly 25 active hours per month — sufficient for a project link with occasional visitors.
+The no-card route used here is the **Microsoft Azure offer inside GitHub Student Developer Pack**: sign in with the Microsoft account linked to GitHub (a personal Gmail/Microsoft account is acceptable), redeem the offer, and confirm that the **Azure for Students** subscription is **Enabled**. A direct Azure for Students signup with a school email is also valid. No credit card was added.
+
+The Container Apps Consumption plan scales to zero when idle and gives 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests free each month. With `2 vCPU / 4 GiB`, that is roughly 25 active hours per month — sufficient for a project link with occasional visitors. The deployed health endpoint is `https://fancam-api.thankfulmeadow-6d5521b8.southeastasia.azurecontainerapps.io/api/health`.
 
 Full no-card setup instructions are in [`deploy/azure-container-apps.md`](deploy/azure-container-apps.md).
 
 Summary:
 
-1. Create an Azure for Students account with your school email.
+1. Redeem the Microsoft Azure offer in GitHub Student Developer Pack, or create Azure for Students directly with a school email; confirm the subscription is **Enabled** and no card is added.
 2. Build and push the backend image from the root `Dockerfile`.
 3. Create a Container App on port 8000 with `2 vCPU / 4 GiB`, `min-replicas 0`, and `max-replicas 2`.
 4. Add Resend values as Container Apps secrets and set `CORS_EXTRA_ORIGINS=https://emiljinx-core.github.io`.
@@ -341,7 +359,7 @@ This is **not** the LinkedIn link: the URL changes on every restart, the tunnel 
 - Uploaded files, previews and rendered videos are stored locally under `backend/storage/`; they are not automatically deleted, and they are lost if that directory is reset.
 - The hosted backend scales to zero when idle, so the first API request after inactivity can be slow while the container wakes.
 - Generated outputs are stored in the container filesystem and are lost on restart; users should download results immediately.
-- If traffic exceeds the monthly Container Apps free grant, the Azure for Students credit is used; when the credit is exhausted, the subscription is disabled until renewed or topped up.
+- If traffic exceeds the monthly Container Apps free grant, the Azure for Students credit is used; when the credit is exhausted, the subscription is disabled until the next renewal. No charges are incurred because no card is attached.
 - A Cloudflare quick tunnel is for local testing only: it requires the PC to stay on and its URL changes on every restart.
 - Free Resend senders are restricted to the account owner's email address unless a domain is verified.
 - The application is a research/demo prototype and has not been hardened for multi-user production use.

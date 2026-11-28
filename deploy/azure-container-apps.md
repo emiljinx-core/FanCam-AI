@@ -6,32 +6,37 @@ The result is:
 
 ```text
 Frontend: https://emiljinx-core.github.io/FanCam-AI/
-Backend:  https://<api-fqdn>
+Backend:  https://fancam-api.thankfulmeadow-6d5521b8.southeastasia.azurecontainerapps.io
 ```
 
 ## Why this works without a card
 
-- Azure for Students: school email, no credit card, $100 yearly credit.
+- Azure for Students via GitHub Student Developer Pack: no credit card, $100 yearly credit.
+- A direct Azure for Students signup with a school/college email is an alternative.
 - Container Apps Consumption plan: first 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests each month are free per subscription.
 - The app scales to zero when idle, so it only consumes resources while handling requests.
 - With `2 vCPU / 4 GiB`, the free grant is roughly **25 active hours per month**.
 
-## 1. Create the Azure account
+## 1. Get the Azure subscription
 
-1. Open https://azure.microsoft.com/en-us/free/students/
-2. Sign up with your school/college email.
-3. Verify student status.
-4. Make sure there is **no credit card** added.
-5. Install Azure CLI: https://learn.microsoft.com/cli/azure/install-azure-cli
-6. Install Docker Desktop: https://www.docker.com/products/docker-desktop/
+1. Open https://github.com/settings/education/benefits.
+2. Find **Microsoft Azure** and choose **Get started** / **Redeem**.
+3. Sign in with the Microsoft account linked to GitHub. A personal Gmail/Microsoft account is acceptable for this route.
+4. Complete any MFA prompt. Do **not** add a card.
+5. Open https://portal.azure.com → **Subscriptions** and confirm **Azure for Students** is **Enabled**.
+6. Alternative: open https://azure.microsoft.com/en-us/free/students/ and sign up with a school/college email; no card is needed.
+7. Install Azure CLI: https://learn.microsoft.com/cli/azure/install-azure-cli
+8. Install Docker Desktop: https://www.docker.com/products/docker-desktop/
 
 ## 2. Log in and set variables
 
 Run these in PowerShell from the repository root:
 
 ```powershell
-az login
+az login --use-device-code
 ```
+
+Complete the sign-in in the browser with the same Microsoft account and finish MFA. This avoids the `AADSTS50076` error seen with the default interactive login flow.
 
 Select the **Azure for Students** subscription if you have more than one:
 
@@ -44,19 +49,27 @@ Set your deployment names:
 
 ```powershell
 $RG   = "fancam-rg"
-$LOC  = "centralindia"
+$LOC  = "southeastasia"
 $ACR  = "fancamregistry<yourname>"   # lowercase letters/numbers only, globally unique
 $APP  = "fancam-api"
 $ENV  = "fancam-env"
-$IMAGE = "$ACR.azurecr.io/fancam-api:latest"
+$IMAGE = "$ACR.azurecr.io/fancam-api:v2"
 ```
 
-`centralindia` is an example. Use the Azure region closest to you.
+`southeastasia` matches the working deployment. Use the Azure region closest to you if different. Use a new tag such as `:v2` when redeploying changed code; reusing `:latest` can leave the old image cached.
 
 Create the resource group:
 
 ```powershell
 az group create --name $RG --location $LOC
+```
+
+Register the providers required by Container Registry and Container Apps:
+
+```powershell
+az provider register --namespace Microsoft.ContainerRegistry --wait
+az provider register --namespace Microsoft.App --wait
+az provider register --namespace Microsoft.OperationalInsights --wait
 ```
 
 ## 3. Build and push the backend image
@@ -88,7 +101,8 @@ $ACR_PASS = az acr credential show --name $ACR --query "passwords[0].value" -o t
 az containerapp env create `
   --name $ENV `
   --resource-group $RG `
-  --location $LOC
+  --location $LOC `
+  --logs-destination none
 
 az containerapp create `
   --name $APP `
