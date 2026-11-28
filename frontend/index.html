@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+
+    <!-- GitHub Pages SPA routing: restore the path that 404.html encoded -->
+    <script type="text/javascript">
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) {
+            return s.replace(/~and~/g, '&');
+          }).join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
     <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FanCam AI</title>
@@ -11,14 +23,14 @@
     <meta name="description" content="FanCam AI Video Reframing " />
     <meta name="author" content="Emil Jinu" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://twilight-bloom-6ny.meku.app" />
+    <link rel="canonical" href="https://emiljinx-core.github.io/FanCam-AI/" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://twilight-bloom-6ny.meku.app" />
+    <meta property="og:url" content="https://emiljinx-core.github.io/FanCam-AI/" />
     <meta property="og:title" content="FanCam AI Video Reframing" />
     <meta property="og:description" content="FanCam AI Video Reframing " />
-    <meta property="og:image" content="https://meku.dev/images/meku.png" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="FanCam AI Video Reframing" />
 
@@ -27,7 +39,7 @@
     <meta name="twitter:site" content="@emiljinu_dev" />
     <meta name="twitter:title" content="FanCam AI Video Reframing" />
     <meta name="twitter:description" content="FanCam AI Video Reframing" />
-    <meta name="twitter:image" content="https://meku.dev/images/meku.png" />
+    <meta name="twitter:image" content="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -36,16 +48,16 @@
       "@type": "WebSite",
       "name": "FanCam AI Video Reframing",
       "description": "FanCam AI Video Reframing",
-      "url": "https://twilight-bloom-6ny.meku.app",
+      "url": "https://emiljinx-core.github.io/FanCam-AI/",
       "creator": {
         "@type": "Organization",
         "name": "Emil Jinu",
-        "url": "https://meku.dev"
+        "url": "https://github.com/emiljinx-core/FanCam-AI"
       },
       "publisher": {
         "@type": "Organization",
         "name": "Emil Jinu",
-        "url": "https://meku.dev"
+        "url": "https://github.com/emiljinx-core/FanCam-AI"
       }
     }
     </script>

@@ -9,7 +9,7 @@
 [![Tests](https://img.shields.io/badge/Tests-40%20Passed-brightgreen.svg?style=flat)](backend/tests)
 
 - **Repository:** https://github.com/emiljinx-core/FanCam-AI
-- **Live demo:** served through Cloudflare Tunnel (see [Deployment](#-deployment)); a permanent URL will be added after the named-tunnel setup.
+- **Live demo:** https://emiljinx-core.github.io/FanCam-AI/ (frontend on GitHub Pages, backend hosted separately; see [Deployment](#-deployment)).
 
 FanCam AI is a computer-vision pipeline that reframes widescreen (`16:9`) footage into vertical (`9:16`), square (`1:1`), or standard (`16:9`) output centred on a person selected by the user. It combines YOLOv8 person detection, OSNet appearance re-identification, ByteTrack/DeepSORT multi-object tracking, a 2D Kalman camera filter, and FFmpeg audio muxing. The project was developed to study stable subject locking and smooth camera motion without manual editing.
 
@@ -120,13 +120,21 @@ flowchart TD
 │   │   │   ├── DemoModal.tsx             # Interactive transformation demo
 │   │   │   ├── YouTubeDemoModal.tsx      # YouTube embed (full URLs only)
 │   │   │   └── BackgroundVideo.tsx
-│   │   ├── services/
-│   │   │   └── api.ts                    # Typed API client
-│   │   └── App.tsx                       # Routes
+│   │   └── services/
+│   │       └── api.ts                    # Typed API client
+│   ├── App.tsx                           # Routes (BrowserRouter with Vite basename)
+│   ├── public/
+│   │   ├── 404.html                      # GitHub Pages SPA fallback
+│   │   └── .nojekyll
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.ts                    # Dev proxy and tunnel host config
 │   └── vercel.json                       # SPA rewrite for Vercel
+├── .github/
+│   └── workflows/
+│       └── deploy-frontend.yml           # Build and deploy Pages
+├── deploy/
+│   └── azure-container-apps.md           # No-card backend deployment guide
 ├── assets/                               # Brand image and sample thumbnails/clips
 ├── Dockerfile                            # Backend container image
 ├── .dockerignore
@@ -203,7 +211,7 @@ The frontend runs at `http://localhost:5173`. Leave `VITE_API_BASE_URL` unset fo
 | `CONTACT_EMAIL_FROM` | Backend | No | Verified sender; defaults to `onboarding@resend.dev` |
 | `CORS_EXTRA_ORIGINS` | Backend | No | Comma-separated production origins allowed to call the API |
 | `FORCE_CPU` | Backend | No | Set to `true` on hosts without a GPU |
-| `VITE_API_BASE_URL` | Frontend | No | Backend origin; leave empty for local dev and same-origin tunnelling |
+| `VITE_API_BASE_URL` | Frontend | For GitHub Pages | Backend origin; leave empty for local dev. Set to the Container Apps HTTPS URL for the hosted build |
 
 Note: on a free Resend account, `onboarding@resend.dev` can only send to the email address that owns the Resend account.
 
@@ -278,13 +286,40 @@ The Street Demo is the smallest clip and is suitable for quick tests.
 
 ## 🌐 Deployment
 
+### Hosted public link
+
+The shareable URL is **https://emiljinx-core.github.io/FanCam-AI/**.
+
+Hosting is split because GitHub Pages is static and cannot run Python:
+
+| Part | Host | URL | Cost |
+| :--- | :--- | :--- | :--- |
+| Frontend | GitHub Pages | `https://emiljinx-core.github.io/FanCam-AI/` | Free |
+| Backend | Azure Container Apps via Azure for Students | `https://<api-fqdn>` | Free monthly grant, then student credit |
+
+Azure for Students requires a school email and **no credit card**. The Container Apps Consumption plan scales to zero when idle and gives 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests free each month. With `2 vCPU / 4 GiB`, that is roughly 25 active hours per month — sufficient for a project link with occasional visitors.
+
+Full no-card setup instructions are in [`deploy/azure-container-apps.md`](deploy/azure-container-apps.md).
+
+Summary:
+
+1. Create an Azure for Students account with your school email.
+2. Build and push the backend image from the root `Dockerfile`.
+3. Create a Container App on port 8000 with `2 vCPU / 4 GiB`, `min-replicas 0`, and `max-replicas 2`.
+4. Add Resend values as Container Apps secrets and set `CORS_EXTRA_ORIGINS=https://emiljinx-core.github.io`.
+5. Copy the generated API FQDN into the GitHub repository variable `VITE_API_BASE_URL` as `https://<api-fqdn>`.
+6. Set GitHub Pages source to **GitHub Actions** and push to `main`.
+7. Verify `https://<api-fqdn>/api/health` and the frontend URL.
+
+The GitHub Actions workflow builds Vite with `--base=/FanCam-AI/`, and `frontend/public/404.html` plus `App.tsx`'s `basename` make direct visits to `/privacy`, `/terms`, etc. work on GitHub Pages.
+
 ### Local development
 
 Follow the quickstart above. The frontend dev server proxies `/api` and `/static` to `127.0.0.1:8000`, so no API environment variable is needed.
 
 ### Temporary public link (Cloudflare quick tunnel)
 
-With the backend on port 8000 and Vite on port 5173, run a third process:
+For quick local testing only:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:5173
@@ -292,24 +327,11 @@ cloudflared tunnel --url http://127.0.0.1:5173
 
 Cloudflare prints a random `https://*.trycloudflare.com` URL. The whole application is reachable there because Vite proxies the API routes. `frontend/vite.config.ts` sets `allowedHosts: true` so Vite accepts the tunnel hostname.
 
-Limitations: the URL changes on every restart, the tunnel stops when the command stops, and all three processes must remain running.
-
-### Permanent public link (named Cloudflare Tunnel)
-
-Planned setup:
-
-1. Obtain a domain (for example through GitHub Student Pack) and add it to a free Cloudflare account.
-2. Create a tunnel in Cloudflare Zero Trust → Networks → Tunnels.
-3. Install the tunnel as a Windows service using the dashboard token, so it starts automatically and runs without a visible terminal.
-4. Add a Public Hostname pointing at the domain, with service `HTTP` and URL `127.0.0.1:5173`.
-5. Start the backend and Vite automatically at login (for example with a shortcut in the Windows Startup folder).
-6. Keep the PC powered on and prevent it from sleeping.
-
-The permanent URL will be recorded here once configured.
+This is **not** the LinkedIn link: the URL changes on every restart, the tunnel stops when the command stops, and all three processes must remain running.
 
 ### Container configuration
 
-`Dockerfile` and `.dockerignore` build the backend image on port 8000 (or the host-provided `PORT`). `frontend/vercel.json` provides the SPA rewrite needed on Vercel. These files support a paid Render + Vercel deployment; they are not required for the local or tunnelled setup.
+`Dockerfile` and `.dockerignore` build the backend image on port 8000 (or a host-provided `PORT`). `frontend/vercel.json` provides an SPA rewrite for an optional Vercel deployment; the hosted setup above uses GitHub Pages instead.
 
 ---
 
@@ -317,7 +339,10 @@ The permanent URL will be recorded here once configured.
 
 - CPU-only processing is considerably slower than GPU inference.
 - Uploaded files, previews and rendered videos are stored locally under `backend/storage/`; they are not automatically deleted, and they are lost if that directory is reset.
-- A quick tunnel requires the PC to stay on and awake; a named tunnel gives a stable URL but still requires the local processes to run.
+- The hosted backend scales to zero when idle, so the first API request after inactivity can be slow while the container wakes.
+- Generated outputs are stored in the container filesystem and are lost on restart; users should download results immediately.
+- If traffic exceeds the monthly Container Apps free grant, the Azure for Students credit is used; when the credit is exhausted, the subscription is disabled until renewed or topped up.
+- A Cloudflare quick tunnel is for local testing only: it requires the PC to stay on and its URL changes on every restart.
 - Free Resend senders are restricted to the account owner's email address unless a domain is verified.
 - The application is a research/demo prototype and has not been hardened for multi-user production use.
 

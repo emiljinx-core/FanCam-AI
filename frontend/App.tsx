@@ -18,7 +18,7 @@ const NotFound = React.lazy(() => import('./src/pages/NotFound'));
 const App: React.FC = () => {
   return (
     <Theme appearance="dark" radius="medium">
-      <Router>
+      <Router basename={import.meta.env.BASE_URL}>
         <div className="min-h-screen bg-black font-sans text-white">
           <Suspense
             fallback={
