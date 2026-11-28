@@ -1,5 +1,11 @@
-# <img src="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" alt="FanCam AI logo" width="44" /> FanCam AI: Autonomous Subject Detection, Tracking & Adaptive Cinematic Reframing
-
+<h1 align="left">
+  <img src="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg"
+       alt="FanCam AI logo"
+       width="100"
+       align="left"
+       style="margin-right: 15px;" />
+  FanCam AI: Autonomous Subject Detection, Tracking & Adaptive Cinematic Reframing
+</h1>
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C.svg?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org)
 [![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-00599C.svg?style=flat)](https://github.com/ultralytics/ultralytics)
