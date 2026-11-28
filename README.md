@@ -365,3 +365,9 @@ This is **not** the LinkedIn link: the URL changes on every restart, the tunnel 
 ## 📄 License and Legal
 
 This project is developed for educational and research purposes. The user-facing privacy and terms pages are available at `/privacy` and `/terms` in the running application; both are written in plain language and are standalone routes.
+
+---
+
+<p align="center">
+  Made with ❤️ for computer vision, careful framing, and open-source learning.
+</p>
