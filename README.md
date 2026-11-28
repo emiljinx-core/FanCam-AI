@@ -1,4 +1,4 @@
-# 🎥 FanCam AI: Autonomous Subject Detection, Tracking & Adaptive Cinematic Reframing
+# <img src="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" alt="FanCam AI logo" width="44" /> FanCam AI: Autonomous Subject Detection, Tracking & Adaptive Cinematic Reframing
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C.svg?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org)
@@ -7,10 +7,6 @@
 [![Vite](https://img.shields.io/badge/Vite-7-646CFF.svg?style=flat&logo=vite&logoColor=white)](https://vitejs.dev)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-4.3+-007808.svg?style=flat&logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
 [![Tests](https://img.shields.io/badge/Tests-40%20Passed-brightgreen.svg?style=flat)](backend/tests)
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/emiljinx-core/FanCam-AI/main/assets/FanCam.jpeg" alt="FanCam AI logo" width="96" />
-</p>
 
 - **Repository:** https://github.com/emiljinx-core/FanCam-AI
 - **Live demo:** https://emiljinx-core.github.io/FanCam-AI/ (frontend on GitHub Pages, backend hosted separately; see [Deployment](#-deployment)).
